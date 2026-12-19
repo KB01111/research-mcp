@@ -44,6 +44,12 @@ class XTwitterAdapter:
                     )
                 r.raise_for_status()
                 data = r.json()
+        except httpx.TimeoutException:
+            if self.sorsa_key:
+                log.warning("Sorsa search timed out and may have been billed. Check usage before retrying.")
+            else:
+                log.warning("X search timed out")
+            return []
         except Exception as e:
             log.warning("x search failed: %s", e)
             return []
@@ -54,15 +60,27 @@ class XTwitterAdapter:
         tweets = data.get("tweets") or data.get("data") or []
         if isinstance(tweets, dict):
             tweets = tweets.get("tweets") or []
+        if not isinstance(tweets, list):
+            return []
         for t in tweets:
-            if not isinstance(t, dict) or not (t.get("url") or t.get("id")):
+            if not isinstance(t, dict):
                 continue
+            url = t.get("url")
+            if not isinstance(url, str) or not url:
+                post_id = t.get("id")
+                if not isinstance(post_id, (str, int)) or not str(post_id).isdigit():
+                    continue
+                url = f"https://x.com/i/status/{post_id}"
             text = t.get("text") or t.get("full_text") or ""
+            if not isinstance(text, str):
+                continue
             author = t.get("author") or t.get("user") or {}
+            if not isinstance(author, dict):
+                author = {}
             out.append(
                 SearchResult(
                     title=text[:80] + ("…" if len(text) > 80 else "") if text else "Tweet",
-                    url=t.get("url") or f"https://x.com/i/status/{t['id']}",
+                    url=url,
                     snippet=text[:300],
                     content=text,
                     source=self.name,
