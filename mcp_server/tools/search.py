@@ -43,7 +43,9 @@ async def fan_out(
     max_results: Optional[int] = None,
 ) -> list[SearchResult]:
     srcs = sources or settings.default_sources
-    n = max_results or settings.max_results_per_source
+    n = settings.max_results_per_source if max_results is None else max_results
+    if n <= 0:
+        return []
 
     coros = []
     for s in srcs:
