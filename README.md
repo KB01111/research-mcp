@@ -13,8 +13,15 @@ One MCP server + OpenAI plugin that **searches 9 sources, scrapes full content, 
 | OSS Insight | ✅ | none | Trending repos, free API |
 | dev.to | ✅ | none | Public API |
 | libhunt | ❌ opt-in | none | HTML scrape |
-| X.com (Twitter) | ❌ opt-in | `TWITTERAPI_IO_KEY` | No free public X API |
+| X.com (Twitter) | ❌ opt-in | `SORSA_API_KEY` or legacy `TWITTERAPI_IO_KEY` | Metered read-only search |
 | Google SERP | ❌ opt-in | `SERPER_API_KEY` or `SERPAPI_API_KEY` | No free public SERP API |
+
+To include X, add `x` to the requested sources and set `SORSA_API_KEY` in the
+server environment or .env. It takes precedence over `TWITTERAPI_IO_KEY`.
+Use a separate key for each provider. Sorsa requests one page per search and
+applies the result limit locally. An explicit zero limit skips the search.
+A timed-out request may still incur a charge. Check usage and the
+[service status](https://uptime.sorsa.io/status/v3) before retrying.
 
 ## Free LLM & reranker
 
